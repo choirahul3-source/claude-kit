@@ -20,3 +20,11 @@ Claude Code·Antigravity가 같이 쓰는 스킬 9개 + 개인 개발 위키(his
 - 스킬은 이 폴더가 원본(사용자 폴더 `.claude\skills\…`는 이 폴더로 가는 연결). 고친 뒤 `push.bat`, 다른 PC는 `update.bat`
 - 프로젝트에 이미 깔린 사본을 최신으로: 그 프로젝트에서 `#설치` 다시
 - 스킬 파일에는 **프로젝트 전용 내용을 적지 않는다**(QA 통과 목록은 각 프로젝트 `.claude/context/qa_passed.md`)
+## bat이 막힌 PC — Claude(또는 Antigravity)에게 맡기기
+사용자는 "https://github.com/choirahul3-source/claude-kit 받아서 적용해줘"라고만 한다. 받은 AI는 아래를 순서대로:
+1. `git clone https://github.com/choirahul3-source/claude-kit.git "$HOME\claude-kit"` (이미 있으면 `git -C "$HOME\claude-kit" pull`)
+2. `$HOME\.claude\skills`가 없으면 만든다. `skills\` 안 폴더마다, 그리고 `history`를:
+   - 사용자 폴더 쪽에 같은 이름의 진짜 폴더가 있으면 `<이름>.old_날짜`로 **`.claude` 밖**(`$HOME\claude_backup_old_날짜\`)에 옮겨 보관(스킬 폴더 안에 두면 같은 스킬이 두 번 읽힘)
+   - PowerShell `New-Item -ItemType Junction -Path "$HOME\.claude\skills\<이름>" -Target "$HOME\claude-kit\skills\<이름>"` (history는 `$HOME\.claude\history` → `claude-kit\history`). 관리자 권한 필요 없음
+   - 연결도 막힌 PC면 **복사**로 대신하고, 고친 뒤엔 kit 폴더에도 같이 반영해 push한다고 사용자에게 알린다
+3. 사용자에게 "Claude Code 다시 시작 → 프로젝트에서 #설치"를 안내. 결과는 cowork 보고 모양(✅🙋⏳🔍)으로
