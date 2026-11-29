@@ -8,6 +8,8 @@ if not exist "%CL%\skills" mkdir "%CL%\skills"
 set "STAMP=%DATE:~0,4%%DATE:~5,2%%DATE:~8,2%"
 for /d %%D in ("%KIT%\skills\*") do call :link "%CL%\skills\%%~nxD" "%%~fD"
 call :link "%CL%\history" "%KIT%\history"
+rem context guard: hook + status line (spec_v2 17)
+py "%KIT%	ools\ctx.py" install
 echo.
 echo Done. Skills linked from %KIT%
 echo Restart Claude Code. In each project say #install to set up cowork.

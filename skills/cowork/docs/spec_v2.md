@@ -202,3 +202,19 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 - 3단계(선택): 스킬 편집·push 버튼
 
 [바뀌는 곳] claude-kit에 hub/(hub.py·index.html), tools/yt.py, capabilities.json, README. 회계 앱(PJTv2) 변경 없음. 새 패키지: yt-dlp, google-genai(사용자 승인 필요), fastapi·uvicorn은 이미 있음
+## 17. 대화 길이 지킴이 — 일정 수준 넘으면 Claude가 스스로 정리 판단 (결정 2026-11-30 ✅ 승인: 60%·80%·창 200K)
+- 문제: Claude는 자기 대화가 얼마나 찼는지 직접 못 본다. /compact·/clear는 사용자만 칠 수 있다(Claude가 대신 못 누름). 다 차면 자동 compact가 아무 때나 일어나 중요한 맥락이 빠질 수 있다.
+- 가능한 것: 대화 기록 파일(~/.claude/projects/*/<대화>.jsonl)의 마지막 답 usage(input+cache_read+cache_creation)로 지금 찬 양을 계산할 수 있다(확인: 지금 약 7만).
+- 구성
+  1. `tools/ctx.py` — 대화 기록 경로를 받아 '찬 양·%'를 계산. 창 크기는 kit 설정(기본 200K, 1M 모델이면 바꿈)
+  2. 훅(UserPromptSubmit, 사용자 수준 settings.json — kit setup이 설치): 사용자가 말할 때마다 ctx.py 실행. **기준(기본 60%) 아래면 아무것도 안 함(토큰 0)**, 넘으면 Claude에게 한 줄 알림 "🪙 대화 62% — 정리 판단"
+  3. Claude 판단 규칙(공통 규칙):
+     - 끝난 일이 많고 지금 일과 이어질 게 적다 → `#저장`(노하우·개발 내용·다음 할 일 기록) 먼저 하고 "이제 /clear 치시고 #불러오기 하세요" 제안
+     - 진행 중인 일이 한창이다 → "/compact <남길 것: 지금 일감·고친 파일·남은 단계>" 문장을 만들어 제안(복사해서 치면 됨)
+     - 80% 넘으면 하던 일을 끊기 좋은 곳에서 멈추고 반드시 제안
+     - 같은 대화에서 알림은 10%p 오를 때마다 한 번만(매번 잔소리 금지)
+  4. 터미널 상태줄에 'ctx 62%' 상시 표시(사용자 눈으로도 보이게)
+- 같이 할 수 있는 것(원래 17장 후보): kit 페이지 '사용량' 탭(오늘·5시간 합계), 보고 끝 '🪙 이번 일 약 N만' 한 줄 — 2단계
+- 바뀌는 곳: claude-kit/tools/ctx.py(신규), claude-kit/setup(훅·상태줄 설치), 공통 규칙(session·cowork 스킬에 판단 규칙), capabilities.json 변경 없음
+- 나누기: 전부 Claude(작고 설정 파일 건드림). Antigravity는 리뷰만
+- 만듦(2026-11-30): tools/ctx.py(hook·status·install), setup.bat이 install 실행, session 스킬에 판단 규칙. Antigravity 쪽은 jsonl이 없어 이 훅 못 씀 → 일감 하나 끝나면 finish 요약 남기고 새 대화로(규약)

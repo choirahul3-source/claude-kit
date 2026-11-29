@@ -36,3 +36,6 @@ Claude Code·Antigravity가 같이 쓰는 스킬 9개 + 개인 개발 위키(his
 
 ## 유튜브 요약 (Claude·Antigravity 공용)
 `py tools/yt.py <주소>` — 자막이 있으면 자막으로, 없으면 제미나이가 영상을 직접 봄(키 필요). `--mode subs|video`, `--raw`(자막 글만 — 부른 AI가 요약)
+
+## 대화 길이 지킴이
+`py tools/ctx.py install` — 대화가 60% 넘으면 Claude가 정리(/compact 또는 #저장 후 /clear)를 제안, 상태줄에 `ctx N%`. setup.bat이 자동 실행.
