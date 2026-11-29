@@ -28,3 +28,11 @@ Claude Code·Antigravity가 같이 쓰는 스킬 9개 + 개인 개발 위키(his
    - PowerShell `New-Item -ItemType Junction -Path "$HOME\.claude\skills\<이름>" -Target "$HOME\claude-kit\skills\<이름>"` (history는 `$HOME\.claude\history` → `claude-kit\history`). 관리자 권한 필요 없음
    - 연결도 막힌 PC면 **복사**로 대신하고, 고친 뒤엔 kit 폴더에도 같이 반영해 push한다고 사용자에게 알린다
 3. 사용자에게 "Claude Code 다시 시작 → 프로젝트에서 #설치"를 안내. 결과는 cowork 보고 모양(✅🙋⏳🔍)으로
+## kit 관리 페이지 (spec_v2 16장)
+- 열기: `py hub/hub.py --open` (주소창 없는 창으로 http://127.0.0.1:8765) — bat이 막혀도 됨, 또는 Claude에게 "kit 페이지 열어줘"
+- 탭: 스킬 · 누가 잘하나(`capabilities.json`) · 규약 · 키·연결(제미나이 키 저장·시험, MCP 연결 보기) · 유튜브 요약
+- 키는 `%USERPROFILE%\.claude-kit-secrets.env`에만(깃허브에 안 올라감), 페이지는 이 PC에서만 열림
+- 필요한 패키지: `py -m pip install fastapi uvicorn yt-dlp google-genai`
+
+## 유튜브 요약 (Claude·Antigravity 공용)
+`py tools/yt.py <주소>` — 자막이 있으면 자막으로, 없으면 제미나이가 영상을 직접 봄(키 필요). `--mode subs|video`, `--raw`(자막 글만 — 부른 AI가 요약)

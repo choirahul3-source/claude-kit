@@ -1,0 +1,21 @@
+{
+  "updated": "2026-11-30",
+  "rows": [
+    {"task": "로그인된 크롬 직접 조작 (은행·카드 화면 확인·클릭)", "lead": "Claude", "why": "Antigravity는 사용자 크롬을 쓸 수 없음 (Claude in Chrome)", "status": "확인됨"},
+    {"task": "웹페이지 읽기·자료 조사", "lead": "Claude", "why": "Antigravity는 웹 검색 요약만 되고 페이지를 바로 여는 도구가 없음", "status": "확인됨"},
+    {"task": "지메일·구글 드라이브·노션·공유 문서·공유 페이지", "lead": "Claude", "why": "Claude 쪽에 연결 버튼이 있음(로그인만), Antigravity는 연결 안 됨", "status": "확인됨"},
+    {"task": "이미지 만들기·고치기 (아이콘·그림)", "lead": "Antigravity", "why": "Claude는 이미지를 만들 수 없음", "status": "확인 필요"},
+    {"task": "동영상·음성 파일 읽기 (PC에 받은 파일)", "lead": "Antigravity", "why": "Claude는 영상·음성을 못 읽음", "status": "확인 필요"},
+    {"task": "유튜브·동영상 요약", "lead": "제미나이", "why": "자막 유무 상관없이 제미나이가 영상(화면·소리)을 직접 봄 — tools/yt.py, Claude·Antigravity 누구나 실행. 키 없거나 붐비면 자막으로 대신", "status": "확인 필요"},
+    {"task": "아주 긴 문서·많은 파일 한 번에 파악", "lead": "Antigravity", "why": "한 번에 담는 양이 더 큼", "status": "확인 필요"},
+    {"task": "스크린샷·PDF 읽기", "lead": "둘 다", "why": "둘 다 잘함 — 일 크기로 나눔", "status": "확인됨"},
+    {"task": "코드 고치기·시험 (임시 서버·헤드리스 Edge)", "lead": "둘 다", "why": "나눠서 동시에 하면 빨라짐", "status": "확인됨"},
+    {"task": "기획 /cfo · 최종 정리·사용자 보고", "lead": "Claude", "why": "사용자 대화창이 Claude", "status": "확인됨"},
+    {"task": "오류 체크 /qa", "lead": "만든 쪽의 반대편", "why": "다른 눈이 더 잘 찾음", "status": "확인됨"}
+  ],
+  "rules": [
+    "표에 없는 새 능력은 실제로 한 번 해 보고 되면 '확인됨'으로 바꾼다",
+    "한쪽이 못 하는 일이 나오면 할 수 있는 쪽에 바로 넘긴다 (쪽지)",
+    "사용자가 담당을 정해 주면 그게 우선"
+  ]
+}

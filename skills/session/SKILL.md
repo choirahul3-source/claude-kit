@@ -58,7 +58,7 @@ antigravity_model: inherit
    - `session_current.md` → `session_prev1.md` 이름 변경
    - 새 요약 → `session_current.md` 저장
 
-3. CLAUDE.md의 `마지막 작업` 항목 업데이트
+3. 기록: 프로젝트에 `.claude/context/work_log.md`가 있으면 거기 끝에 한 줄 + CLAUDE.md '지금 상태'를 최근 5줄로(오래된 줄 지움). 없으면 CLAUDE.md `마지막 작업`에 한 줄. **CLAUDE.md는 매 대화 통째로 읽히니 짧게(8KB 이하) — 길어지면 자세한 건 context/ 파일로 옮긴다**
 
 3-1. **cowork 마무리** — cowork 스킬 `#마무리`를 따른다: 내 파일만 `py .cowork/board.py commit` → `release --all --note "바뀐 점"` → `done` → 사용자 손이 필요하면 `user`. (세션 파일·CLAUDE.md는 공용 파일 — 쓰는 순간만 찜)
 
@@ -194,7 +194,7 @@ antigravity_model: inherit
 
 - 파일 읽기/쓰기: ✅ sessions/ 폴더 내
 - doc_index.md 생성/갱신: ✅ `.claude/context/doc_index.md`
-- CLAUDE.md 수정: ✅ 마지막 작업 항목만
+- CLAUDE.md 수정: ✅ '지금 상태'·'마지막 작업' 항목만 (8KB 이하 유지)
 - context 호출: ✅ QA 통과 완료물 있을 때
 - history 호출: ✅ 재사용 패턴 있을 때
 - DB 접근: ❌ 불가

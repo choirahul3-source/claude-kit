@@ -176,3 +176,29 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 - 스킬 파일에는 프로젝트 전용 내용 금지 — QA 통과 회귀 목록은 각 프로젝트 `.claude/context/qa_passed.md`(qa·session 스킬 수정), 다른 프로젝트(CUPPA) 항목은 history/qa_passed_CUPPA.md로
 - 새 PC: Git·Python → clone → setup.bat → Claude Code 재시작 → 프로젝트에서 #설치 → Antigravity 대기 명령 '항상 허용'·VS Code 자동 작업 허용(직접)
 - 백업: `%USERPROFILE%\claude_backup_skills_20261129.zip`, 예전 폴더 `%USERPROFILE%\claude_backup_old_20261129\`
+## 16. kit 관리 페이지 — 규약·스킬·능력표·키·연결을 눈으로 (기획 2026-11-30, **승인 대기**)
+
+[요청] 사용자: 규약·스킬·능력표를 눈으로 보고, API 키도 거기서 넣고, 서로의 스킬도 확인하는 가벼운 FastAPI 페이지 또는 간단한 앱 — 무엇이 유용한가
+
+### 결론: 웹 페이지 + 앱처럼 열기 (둘의 장점)
+- 별도 앱(Electron·Tauri)은 100MB+·빌드·PC마다 설치·보안 경고(bat처럼 막힐 수 있음) → 비추천
+- `claude-kit/hub/` FastAPI 한 파일 + HTML 한 장(프레임워크·외부 CDN 없음, 수십 KB), `127.0.0.1:8765`만(외부 접속 불가), 바로가기는 Edge/크롬 `--app` 창(주소창 없는 앱 모양 — 회계 앱 open_app.vbs와 같은 방식). 5·8장 '지휘 페이지'를 이것으로 흡수
+- bat이 막힌 PC: Claude에게 "kit 페이지 열어줘" → `py hub.py` 실행 + 브라우저로 열기
+
+### 화면 (탭 5개)
+1. **지금** — 프로젝트를 고르면(최근 연 프로젝트 기억) 도구 상태·진행 중 지시·사용자 할 일·정해 줄 것 (board.json 읽기 전용)
+2. **누가 잘하나** — 능력표(Claude/Antigravity/둘 다, 확인됨/확인 필요), 일별 기본 담당. 고치면 `claude-kit/capabilities.json` → 규약 블록에 자동 반영
+3. **스킬** — 9개 카드(이름·한 줄 설명·트리거·Antigravity 사용 가능 여부), 누르면 SKILL.md 읽기(편집은 v2)
+4. **규약** — cowork 블록·README를 읽기 좋게(목차·검색)
+5. **키·연결** — Gemini API 키 입력·[시험](짧은 호출로 확인)·지우기, MCP 연결 상태(Claude ~/.claude.json·Antigravity ~/.gemini/config/mcp_config.json 읽기)와 추천 연결(유튜브 자막 등) [추가] 버튼
+
+### 키 보관 (중요)
+- `%USERPROFILE%\.claude-kit-secrets.env`(kit 폴더 밖 → git에 절대 안 올라감), 화면엔 끝 4자리만. 페이지는 127.0.0.1에서만 열림
+- 유튜브 요약 도구 `claude-kit/tools/yt.py <주소>` — 자막(yt-dlp) 먼저, 없거나 '화면까지'면 Gemini API(키 파일 읽음). Claude·Antigravity 둘 다 명령 한 줄로 사용
+
+### 단계
+- 1단계: hub 골격 + 탭 2·3·4(읽기) + 키 저장·시험 + yt.py — 작게, 바로 쓸 것
+- 2단계: 탭 1(지금)·능력표 편집 → 규약 자동 반영·MCP [추가]
+- 3단계(선택): 스킬 편집·push 버튼
+
+[바뀌는 곳] claude-kit에 hub/(hub.py·index.html), tools/yt.py, capabilities.json, README. 회계 앱(PJTv2) 변경 없음. 새 패키지: yt-dlp, google-genai(사용자 승인 필요), fastapi·uvicorn은 이미 있음
