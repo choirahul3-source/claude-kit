@@ -218,3 +218,21 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 - 바뀌는 곳: claude-kit/tools/ctx.py(신규), claude-kit/setup(훅·상태줄 설치), 공통 규칙(session·cowork 스킬에 판단 규칙), capabilities.json 변경 없음
 - 나누기: 전부 Claude(작고 설정 파일 건드림). Antigravity는 리뷰만
 - 만듦(2026-11-30): tools/ctx.py(hook·status·install), setup.bat이 install 실행, session 스킬에 판단 규칙. Antigravity 쪽은 jsonl이 없어 이 훅 못 씀 → 일감 하나 끝나면 finish 요약 남기고 새 대화로(규약)
+
+## 18. 프로젝트 규칙 분리 + 노하우 추적 (결정 2026-11-30 ✅ 승인: 규칙은 프로젝트 git에만·기록 조건 '실제 확인됨'·첫 후보 5개)
+- 문제: ① kit(깃허브)에 프로젝트 전용 내용이 섞임(history/qa_passed_CUPPA.md, 이 문서 예시) ② history 마지막 기록 2026-10 — 조건이 'QA 통과'라 실제로 돌려 성공한 경험이 안 남고, '프로젝트 전용이면 생략'이라 collect_knowhow.md 같은 경험이 프로젝트에 갇힘
+- 세 칸
+  | 칸 | 위치 | kit 깃허브 | 담는 것 |
+  |---|---|---|---|
+  | 규약 | claude-kit/skills/ | 올림 | 어느 프로젝트나 쓰는 일하는 방식 |
+  | 프로젝트 규칙 | <프로젝트>/.claude/rules/ | 안 올림(프로젝트 git에만, 배포 zip 제외) | 이 프로젝트에만 맞는 규칙·노하우(README.md 목록 + 주제별 파일) |
+  | 노하우 | claude-kit/history/ | 올림 | 프로젝트 이름을 뺀 일반화 경험담 |
+- 노하우 추적
+  1. 기록 조건: 'QA 통과' → **'실제로 돌려서 확인됨'**. 상태 꼬리표 `#성공` `#주의` `#진행중`(진행중은 나중에 결과로 갱신)
+  2. 후보함 `<프로젝트>/.claude/rules/knowhow_inbox.md`: 작업 중 쓸 만한 경험이 생기면 Claude·Antigravity가 한 줄(날짜·한 줄·출처 파일). `#저장` 때 session이 골라 일반화해 history로 옮기고 후보함에서 지움(✅ 옮김 표시)
+  3. 경험담 양식: 상황 → 시도 → 막힌 곳 → 해결 → 다음에 할 순서(체크리스트) + 태그
+  4. 스킬 파일·history에는 프로젝트 고유 이름(파일 경로·사이트명·사람 정보)을 일반 이름으로 바꿔 적는다(예: 'sites.js' → '사이트 규칙 파일')
+- 첫 옮길 후보 5개: API 녹화로 요청 바로 읽기 / 보안 키패드(간편번호) 자동 입력 / AI 두 개 동시 작업 규약 / 대화 길이 지킴이 / 항상 읽히는 지시 파일 다이어트
+- 정리: history/qa_passed_CUPPA.md → kit 밖 `%USERPROFILE%\claude_backup_old_20261130\`(CUPPA 폴더 알면 그쪽 .claude/rules/로), 이 문서 예시의 프로젝트 이름은 둠(기록 문서라 결정 근거) — 대신 새 글에는 안 씀
+- 바뀌는 곳: history·session 스킬(조건·양식·후보함 처리), cowork install.py(#설치 때 .claude/rules/ README·후보함 만들기), 이 프로젝트 .claude/rules/ 신설(collect_knowhow.md 옮김)
+- 나누기: 스킬·설치·규칙 폴더 = Claude / 후보 5개 경험담 쓰기 = Antigravity(일감), Claude 리뷰

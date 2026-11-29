@@ -24,8 +24,8 @@ antigravity_model: flash
 
 ## 기록 기준
 
-**기록하는 것:**
-- QA 통과한 구현 패턴
+**기록하는 것:** (조건 = 실제로 돌려서 확인됨 — QA 통과 아니어도 됨, spec_v2 18장)
+- 실제로 동작을 확인한 구현 패턴·연동 성공 경험(예: API 연동 성공담)
 - 다른 프로젝트에서도 재사용 가능한 기술 접근법
 - 삽질 끝에 알게 된 함정과 해결책
 - 처음 시도한 기술 스택 패턴
@@ -33,7 +33,8 @@ antigravity_model: flash
 **기록하지 않는 것:**
 - 특정 프로젝트 비즈니스 로직 (Robostar BOM 원가 계산 등)
 - 한 번만 쓰고 버릴 임시 코드
-- 아직 QA 통과 전인 구현
+- 한 번도 돌려 보지 않은 구현(돌려 봤는데 아직 덜 됐으면 `#진행중`으로 기록하고 나중에 갱신)
+- 프로젝트 고유 이름(파일 경로·사이트명·개인 정보) — 일반 이름으로 바꿔 적는다. 프로젝트에만 맞는 규칙은 그 프로젝트 `.claude/rules/`로
 
 ---
 
@@ -44,7 +45,7 @@ antigravity_model: flash
 | 기술 스택 | `#fastapi` `#sqlite` `#html` `#css` `#javascript` `#python` |
 | 도메인 | `#scm` `#erp-연동` `#bom` `#단가계산` `#dashboard` |
 | 패턴 | `#auth` `#fallback-chain` `#bulk-upload` `#mock-to-api` `#migration` |
-| 결과 | `#성공` `#실패` `#주의` |
+| 결과 | `#성공` `#실패` `#주의` `#진행중` |
 
 ---
 
@@ -63,6 +64,15 @@ antigravity_model: flash
 핵심:
   df.to_sql('material_prices', conn, if_exists='replace', index=False)
 주의: bom_master INSERT 시 drop(columns=["rowid"]) 필수
+```
+
+경험담 양식(연동·자동화·삽질 경험은 이 순서로):
+```
+## 상황      — 무엇을 하려 했나(프로젝트 이름 없이)
+## 시도      — 해 본 방법들
+## 막힌 곳   — 실패 원인·함정
+## 해결      — 된 방법(핵심 코드·설정)
+## 다음에 할 순서 — 체크리스트 3~7줄
 ```
 
 저장 후 `index.md`에 항목 추가.
@@ -108,8 +118,8 @@ antigravity_model: flash
 
 ```
 자동 기록 (session 트리거):
-  QA 통과 + 재사용 가치 있음
-    → #기록 실행
+  실제 확인됨 + 재사용 가치 있음 (세션 경험 + 프로젝트 .claude/rules/knowhow_inbox.md 후보)
+    → #기록 실행 → 후보 줄에 ✅ 옮김
     → index.md 업데이트
 
 수동 기록:

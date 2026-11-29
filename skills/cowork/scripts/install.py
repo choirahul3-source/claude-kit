@@ -11,6 +11,7 @@
   6. .gitattributes 없으면 '* -text'(줄바꿈 자동 변환 끔)
   7. 스킬 복사: 이 스킬 폴더 옆의 스킬들(claude-kit/skills/*)을 프로젝트 .claude/skills/에 최신으로 복사(같은 이름만 교체, 프로젝트 전용 스킬은 그대로)
   8. 게시판 비어 있으면 만들기, 스킬 껍데기 동기화(Antigravity용 .agents/)
+  9. .claude/rules/ (프로젝트 규칙 칸, spec_v2 18장): README.md·knowhow_inbox.md 없으면 만들기(있으면 안 건드림)
 """
 from __future__ import annotations
 
@@ -94,6 +95,25 @@ def main():
             t = "\n".join(lines[:k]) + ("\n\n" if k else "") + block + "\n" + "\n".join(lines[k:])
             say("AGENTS.md 맨 위에 cowork 블록 끼움 — 겹치는 옛 규칙이 있으면 정리하세요")
         ag.write_text(t, encoding="utf-8", newline="\n")
+
+    # 9. 프로젝트 규칙 칸 (spec_v2 18장) — kit 깃허브엔 안 올라감, 프로젝트 git에만
+    rd = root / ".claude" / "rules"
+    rd.mkdir(parents=True, exist_ok=True)
+    if not (rd / "README.md").exists():
+        (rd / "README.md").write_text(
+            "# 프로젝트 규칙 (이 프로젝트에만)\n\n"
+            "- 여기 = 이 프로젝트에만 맞는 규칙·노하우. claude-kit(깃허브)에 안 올라감. 배포 zip에 넣지 않음\n"
+            "- 어느 프로젝트에나 쓸 경험은 `knowhow_inbox.md`에 한 줄 → #저장 때 일반화해 claude-kit/history로\n\n"
+            "| 파일 | 내용 |\n|---|---|\n| knowhow_inbox.md | 노하우 후보함 |\n",
+            encoding="utf-8", newline="\n")
+        say(".claude/rules/README.md 만듦 — 프로젝트 전용 규칙은 여기에")
+    if not (rd / "knowhow_inbox.md").exists():
+        (rd / "knowhow_inbox.md").write_text(
+            "# 노하우 후보함\n\n"
+            "작업 중 '다른 프로젝트에서도 쓸 만한 경험'을 한 줄씩. 형식: `- [날짜] 한 줄 — 출처 파일 — #성공/#주의/#진행중`\n"
+            "#저장 때 session이 골라 claude-kit/history로 옮기고 줄 끝에 `✅ 옮김(파일명)` 표시.\n\n",
+            encoding="utf-8", newline="\n")
+        say(".claude/rules/knowhow_inbox.md 만듦 — 노하우 후보함")
 
     # 5. .gitignore
     gi = root / ".gitignore"

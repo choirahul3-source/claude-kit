@@ -89,9 +89,11 @@ antigravity_model: inherit
    - QA 통과 완료물이 있으면 → context에 정제 업데이트 요청
    - CLAUDE.md 내용이 낡아졌으면 → 압축 정제 요청
 
-7. **History 기록 판단**:
-   - QA 통과 + 다른 프로젝트에서도 재사용 가능한 패턴이면 → history `#기록` 요청
-   - 특정 프로젝트에만 해당하는 내용이면 → History 기록 생략
+7. **History 기록 판단** (spec_v2 18장):
+   - 조건 = **실제로 돌려서 확인됨**(QA 통과 아니어도 됨). 상태 꼬리표 `#성공`·`#주의`·`#진행중`
+   - 이번 세션 경험 + `.claude/rules/knowhow_inbox.md` 후보를 본다 → 다른 프로젝트에서도 쓸 만한 것만 골라 프로젝트 이름을 빼고 history `#기록`(경험담 양식), 후보 줄 끝에 `✅ 옮김(파일명)`
+   - 이 프로젝트에만 맞는 규칙·노하우 → history 대신 `.claude/rules/<주제>.md`(프로젝트 git에만, kit 깃허브 X)
+   - 작업 중에도 쓸 만한 경험이 생기면 그때 후보함에 한 줄(잊기 전에)
 
 ---
 
@@ -159,9 +161,9 @@ antigravity_model: inherit
    YES → context에 정제 업데이트 요청
    NO  → Context 업데이트 생략
 
-② 재사용 가능한 기술 패턴 있음?
-   YES → history #기록 요청 (태그 포함)
-   NO  → History 기록 생략
+② 실제 확인된 경험 + 후보함(.claude/rules/knowhow_inbox.md)
+   다른 프로젝트에도 쓸 만함 → 일반화해 history #기록 (경험담 양식)
+   이 프로젝트에만 맞음     → .claude/rules/<주제>.md
 ```
 
 ---
