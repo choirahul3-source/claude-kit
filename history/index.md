@@ -10,3 +10,8 @@
 8. [SQLite 원본 기록 append-only 트리거 + ADD COLUMN 전용 안전 마이그레이션](2026-10-sqlite-append-only-safe-migration.md) — #sqlite #sqlalchemy #fastapi #migration #audit #성공 — 2026-10
 9. [HTMX 부분 갱신 오류 표시 — 4xx 대신 200 + 오류 조각](2026-10-htmx-error-200-fragment.md) — #htmx #fastapi #jinja2 #html #주의 — 2026-10
 10. [QA: 독립 코드리뷰 에이전트 + 임시 DB 블랙박스 프로브 병행](2026-10-qa-independent-review-blackbox.md) — #qa #fastapi #testing #python #성공 #주의 — 2026-10
+11. [로그인된 웹페이지 내부 API를 크롬 확장으로 녹화해 바로 읽기](2026-11-chrome-ext-api-recording-direct-fetch.md) — #chrome-extension #javascript #api-recording #automation #성공 #주의 — 2026-11
+12. [웹 보안 키패드·인증서 로그인 화면까지 자동 열기 (비밀번호 비저장)](2026-11-security-keypad-login-automation.md) — #chrome-extension #javascript #security-keypad #auth #automation #성공 #주의 — 2026-11
+13. [AI 도구 두 개(Claude Code·Antigravity) 한 프로젝트 동시 작업 규약](2026-11-dual-ai-cowork-protocol.md) — #ai-workflow #cowork #automation #git #python #성공 #주의 — 2026-11
+14. [AI 대화 길이 지킴이 — jsonl usage 계산 + 훅 알림 + 상태줄 표시](2026-11-context-length-guardian-hook.md) — #ai-workflow #python #hooks #context-management #성공 — 2026-11
+15. [매 대화 통째로 읽히는 지시 파일 다이어트 (45KB → 5KB)](2026-11-always-loaded-prompt-file-diet.md) — #ai-workflow #documentation #context-management #성공 — 2026-11
