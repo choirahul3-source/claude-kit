@@ -1,0 +1,17 @@
+# --- cowork 기본 ---
+# 게시판(실시간 상태라 커밋하지 않음)
+.cowork/board.json
+.cowork/BOARD.md
+.cowork/*.tmp
+.cowork/.board.lock
+
+# 비밀값·각자 PC 설정
+.env
+.claude/settings.local.json
+
+# 파이썬·도구
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/

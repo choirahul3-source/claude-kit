@@ -1,0 +1,41 @@
+{
+  // cowork: 폴더를 열면 터미널이 Claude | Antigravity | 지휘 창 세 칸으로 자동으로 켜짐
+  // 처음 한 번 VS Code가 '자동 작업 허용'을 물으면 허용 (또는 명령 팔레트 → "Tasks: Manage Automatic Tasks" → Allow)
+  // 수동: 명령 팔레트(Ctrl+Shift+P) → "Tasks: Run Task" → "cowork 시작"
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "cowork 시작",
+      "dependsOn": ["cowork: Claude", "cowork: Antigravity", "cowork: 지휘 창"],
+      "dependsOrder": "parallel",
+      "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    },
+    {
+      "label": "cowork: Claude",
+      "type": "shell",
+      "command": "claude",
+      "args": ["#시작 — 처리할 것이 없으면 #대기(py .cowork/board.py wait --by Claude --max 3000 를 뒤에서)"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "cowork", "panel": "dedicated", "reveal": "always", "focus": true, "echo": false, "showReuseMessage": false }
+    },
+    {
+      "label": "cowork: Antigravity",
+      "type": "shell",
+      "command": "agy",
+      "args": ["--mode", "auto", "-i", "너는 Antigravity야. AGENTS.md cowork 규약대로 py .cowork/board.py status 와 inbox --by Antigravity 로 시작하고, 할 일이 없으면 py .cowork/board.py wait --by Antigravity --max 600 으로 대기해(종료코드 2면 다시)."],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "cowork", "panel": "dedicated", "reveal": "always", "echo": false, "showReuseMessage": false }
+    },
+    {
+      "label": "cowork: 지휘 창",
+      "type": "shell",
+      "command": "py .cowork/watch.py",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "cowork", "panel": "dedicated", "reveal": "always", "echo": false, "showReuseMessage": false }
+    }
+  ]
+}
