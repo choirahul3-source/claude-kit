@@ -11,7 +11,7 @@ Claude Code·Antigravity가 같이 쓰는 스킬 9개 + 개인 개발 위키(his
 | `push.bat` | 이 PC에서 고친 것 깃허브에 올리기 (Claude에게 "스킬 깃허브에 올려줘"라고 해도 됨) |
 
 ## 새 PC에서 (한 번)
-1. Git·Python 설치 → `git clone https://github.com/<내 아이디>/claude-kit.git %USERPROFILE%\claude-kit`
+1. Git·Python 설치 → `git clone https://github.com/choirahul3-source/claude-kit.git %USERPROFILE%\claude-kit`
 2. `claude-kit\setup.bat` 더블클릭 → Claude Code 다시 시작
 3. 프로젝트 폴더에서 Claude에게 `#설치` → cowork 규약·스킬이 그 프로젝트에 깔림(Antigravity용 `.agents/` 포함)
 4. 프로젝트마다 한 번: Antigravity 대기 명령 '항상 허용', VS Code '자동 작업 허용'(보안 설정이라 직접)
