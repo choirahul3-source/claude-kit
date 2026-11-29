@@ -10,7 +10,7 @@
   --bg:#f4f6fa;--surface:#ffffff;--surface2:#f8fafc;--border:#e2e8f0;
   --text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-bg:#eff6ff;--accent-hover:#1d4ed8;
   --ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;
-  --err:#b91c1c;--err-bg:#fee2e2;--purple:#6d28d9;--purple-bg:#f3e8ff;
+  --err:#b91c1c;--err-bg:#fee2e2;--purple:#6d28d9;--purple-bg:#f3e8ff;--teal:#0f766e;--teal-bg:#ccfbf1;
   --code-bg:#f1f5f9;--shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
   --radius:12px;
 }
@@ -19,7 +19,7 @@
     --bg:#0b1120;--surface:#111827;--surface2:#1e293b;--border:#263244;
     --text:#f1f5f9;--muted:#94a3b8;--accent:#60a5fa;--accent-bg:#172554;--accent-hover:#3b82f6;
     --ok:#4ade80;--ok-bg:#052e16;--warn:#fbbf24;--warn-bg:#451a03;
-    --err:#f87171;--err-bg:#450a0a;--purple:#c4b5fd;--purple-bg:#2e1065;
+    --err:#f87171;--err-bg:#450a0a;--purple:#c4b5fd;--purple-bg:#2e1065;--teal:#2dd4bf;--teal-bg:#134e4a;
     --code-bg:#1e293b;--shadow:0 1px 3px rgba(0,0,0,.35);
   }
 }
@@ -27,7 +27,7 @@
   --bg:#0b1120;--surface:#111827;--surface2:#1e293b;--border:#263244;
   --text:#f1f5f9;--muted:#94a3b8;--accent:#60a5fa;--accent-bg:#172554;--accent-hover:#3b82f6;
   --ok:#4ade80;--ok-bg:#052e16;--warn:#fbbf24;--warn-bg:#451a03;
-  --err:#f87171;--err-bg:#450a0a;--purple:#c4b5fd;--purple-bg:#2e1065;
+  --err:#f87171;--err-bg:#450a0a;--purple:#c4b5fd;--purple-bg:#2e1065;--teal:#2dd4bf;--teal-bg:#134e4a;
   --code-bg:#1e293b;--shadow:0 1px 3px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
@@ -49,6 +49,7 @@ a:hover{text-decoration:underline}
 .chip.err{background:var(--err-bg);color:var(--err);border-color:transparent}
 .chip.accent{background:var(--accent-bg);color:var(--accent);border-color:transparent}
 .chip.purple{background:var(--purple-bg);color:var(--purple);border-color:transparent}
+.chip.teal{background:var(--teal-bg);color:var(--teal);border-color:transparent}
 .top-actions{display:flex;align-items:center;gap:8px}
 
 /* 탭 */
@@ -230,6 +231,7 @@ tr:last-child td{border-bottom:none}
           <button type="button" class="pill active" data-lead="ALL">전체</button>
           <button type="button" class="pill" data-lead="Claude">Claude</button>
           <button type="button" class="pill" data-lead="Antigravity">Antigravity</button>
+          <button type="button" class="pill" data-lead="제미나이">제미나이</button>
           <button type="button" class="pill" data-lead="둘 다">둘 다</button>
           <button type="button" class="pill" data-lead="만든 쪽의 반대편">만든 쪽의 반대편</button>
         </div>
@@ -340,7 +342,7 @@ tr:last-child td{border-bottom:none}
       <div class="card-head">
         <div>
           <h2 class="card-title">유튜브 영상 요약</h2>
-          <p class="sub">주소를 넣으면 자막이나 제미나이로 핵심만 정리해 드려요.</p>
+          <p class="sub">주소를 넣으면 제미나이가 영상을 직접 보고 요약해 드려요(키 없거나 안 되면 자막 사용).</p>
         </div>
       </div>
       <form id="ytForm">
@@ -353,7 +355,7 @@ tr:last-child td{border-bottom:none}
             <input type="radio" name="ytMode" value="auto" checked>
             <div>
               <div class="mode-name">자동 (추천)</div>
-              <div class="mode-desc">자막 먼저 읽고, 없으면 제미나이로 영상까지 요약</div>
+              <div class="mode-desc">제미나이가 영상(화면·소리) 직접 요약, 안 되면 자막으로 대신</div>
             </div>
           </label>
           <label class="mode-opt">
@@ -780,7 +782,7 @@ tr:last-child td{border-bottom:none}
   }
 
   function leadBadge(lead) {
-    const cls = lead === 'Claude' ? 'accent' : lead === 'Antigravity' ? 'purple' : lead === '둘 다' ? 'ok' : 'warn';
+    const cls = lead === 'Claude' ? 'accent' : lead === 'Antigravity' ? 'purple' : lead === '제미나이' ? 'teal' : lead === '둘 다' ? 'ok' : 'warn';
     return `<span class="chip ${cls}">${esc(lead)}</span>`;
   }
 
