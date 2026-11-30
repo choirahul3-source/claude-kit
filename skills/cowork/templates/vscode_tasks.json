@@ -24,7 +24,7 @@
       "label": "cowork: Antigravity",
       "type": "shell",
       "command": "agy",
-      "args": ["--mode", "auto", "-i", "너는 Antigravity야. AGENTS.md cowork 규약대로 py .cowork/board.py status 와 inbox --by Antigravity 로 시작하고, 할 일이 없으면 py .cowork/board.py wait --by Antigravity --max 600 으로 대기해(종료코드 2면 다시)."],
+      "args": ["--dangerously-skip-permissions", "--mode", "auto", "-i", "너는 Antigravity야. AGENTS.md cowork 규약대로 py .cowork/board.py status 와 inbox --by Antigravity 로 시작하고, 할 일이 없으면 py .cowork/board.py wait --by Antigravity --max 600 으로 대기해(종료코드 2면 다시)."],
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "group": "cowork", "panel": "dedicated", "reveal": "always", "echo": false, "showReuseMessage": false }

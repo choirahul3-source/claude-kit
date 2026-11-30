@@ -119,7 +119,7 @@ notes:  v1 + to에 '사용자', reply_to, kind: 쪽지|질문|보고
 | T1 Claude 뒤 wait → 깨어남 | ✅ 쪽지 오자 Claude Code가 자동으로 다시 불러 줌 |
 | T2 `agy -p` 무인 실행 | ✅ 9.8초 |
 | A안 Antigravity 앱이 터미널 wait로 대기 → 쪽지 → 답장 | ✅ 쪽지 보내고 27초 만에 답장, Claude 자동 깨어남 (대기 20초만 확인 — **10분 이상 대기 유지 여부는 1단계에서 확인**) |
-| T3 `agy -p`가 게시판 명령 실행 | ✅ 단, 무인 모드는 허락 규칙 필요. 사용자가 `agy -i`에서 '항상 허용'하면 `~/.gemini/antigravity-cli/settings.json`에 `command(<명령 전체>)`로 **글자 그대로** 저장됨(와일드카드 여부 미확인) |
+| T3 `agy -p`가 게시판 명령 실행 | ✅ 단, 무인 모드는 허락 규칙 필요. 사용자가 `agy -i`에서 '항상 허용'하면 `~/.gemini/antigravity-cli/settings.json`에 `command(<명령 전체>)`로 **글자 그대로** 저장됨(와일드카드 여부 미확인) → 2026-11-30부터 `agy --dangerously-skip-permissions`로 켜서 허락 자체를 안 물음(`--yolo`·`autoApprove`는 이 버전에 없음) |
 | T4 `agy -p -c` 대화 이어 가기 | ✅ 직전 내용 기억(15.6초). 실제로는 `--conversation <id>`로 고정해야 다른 대화와 안 섞임 |
 - 시험 중 발견: wait 시작 때 오래된 안 읽은 쪽지가 있으면 즉시 끝남 → 1단계 '지시·일감'은 쪽지와 분리하고 wait는 시작 이후 새로 온 것만 보는 옵션 검토.
 - 남은 결정: Antigravity를 앱(보이는 대화·승인은 앱에서) 중심으로 쓸지, CLI(완전 무인 — 개발까지 하려면 파일 수정·명령 허락 범위를 넓혀야 함) 중심으로 쓸지.

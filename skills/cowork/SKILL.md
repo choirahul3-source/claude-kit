@@ -22,7 +22,7 @@ antigravity_model: inherit
    — git 시작, `.cowork/`(board.py·watch.py·config.json·start.bat), `.agents/`(sync_skills.py·rules/cowork.md), AGENTS.md cowork 블록 넣기/교체, .gitignore·.gitattributes, 스킬 껍데기. 여러 번 실행해도 안전(규약 고친 뒤 퍼뜨릴 때도 같은 명령).
 2. 사용자에게 묻고 채운다: `.gitignore`에 개인 자료·DB·비밀값·백업 폴더 / AGENTS.md '프로젝트 규칙'(답변 언어, 개요 문서, **공용 파일 목록**, **코드 규칙**, 건드리면 안 되는 폴더, 인코딩 예외, 실행·테스트).
 3. (자동) install.py가 claude-kit 스킬 전부를 프로젝트 `.claude/skills/`에 복사하고 `.agents/`로 동기화한다(Antigravity가 쓰게). 원본은 `%USERPROFILE%\claude-kit`(깃허브 비공개 저장소, 사용자 폴더 `.claude\skills`는 연결) — 고친 뒤 kit에서 커밋·push, 다른 PC는 update.bat.
-4. Antigravity 대기 명령 허락: 사용자가 터미널에서 `agy -i "py .cowork/board.py wait --by Antigravity --max 600 실행해"` → **항상 허용** (앱이면 그 명령을 허용 목록에). 지휘 창 알림이 뜨는지 한 번 확인.
+4. Antigravity 권한: VS Code 작업·start.bat이 `agy --dangerously-skip-permissions`로 켜서 묻지 않음(명령·파일 수정 바로 실행 — git 커밋으로 되돌림, git 밖 데이터는 백업 확인). 직접 켤 때도 같은 옵션. 지휘 창 알림이 뜨는지 한 번 확인.
 5. 첫 커밋(설치 직후만 `git add -A` 허용, 전에 `git status`로 개인 자료가 빠졌는지 확인).
 
 ## `#시작` — 새 대화의 첫 일
