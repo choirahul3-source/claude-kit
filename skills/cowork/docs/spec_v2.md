@@ -236,3 +236,29 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 - 정리: history/qa_passed_CUPPA.md → kit 밖 `%USERPROFILE%\claude_backup_old_20261130\`(CUPPA 폴더 알면 그쪽 .claude/rules/로), 이 문서 예시의 프로젝트 이름은 둠(기록 문서라 결정 근거) — 대신 새 글에는 안 씀
 - 바뀌는 곳: history·session 스킬(조건·양식·후보함 처리), cowork install.py(#설치 때 .claude/rules/ README·후보함 만들기), 이 프로젝트 .claude/rules/ 신설(collect_knowhow.md 옮김)
 - 나누기: 스킬·설치·규칙 폴더 = Claude / 후보 5개 경험담 쓰기 = Antigravity(일감), Claude 리뷰
+
+## 19. 주고받기 개선 — agent-assemble에서 배운 것 + O-11·O-12 회고 (기획 2026-12-02, 1~3 ✅ 승인 · 4~9 승인 대기)
+
+[배경] O-11(장부 따로)·O-12(전체 보기)를 Claude·Antigravity가 나눠 했다. 시간당 처리량은 혼자보다 많고 Claude 출력 토큰은 약 1/3. 아쉬운 점은 아래 '회고'. 참고한 저장소: github.com/rjrlwksp-droid/agent-assemble(읽기만, 코드 안 가져옴).
+
+[1 ✅ 끝내기 전 0토큰 검사] `board.py finish` 가 --files 파일을 기계로 먼저 검사 → 걸리면 finish 거절(이유 목록), `--force-check` 로만 넘김
+- .py `py_compile` · .js/.mjs `node --check`(node 있으면) · .json 파싱 · 충돌 표시(`<<<<<<<`·`>>>>>>>`)
+- 인코딩: UTF-8로 안 읽히면 거절, 한글이 cp949로 깨진 흔적(U+FFFD) 거절 · .bat 은 ASCII만
+- 줄바꿈: 마지막 커밋 대비 '바뀐 줄 수'가 `--ignore-cr-at-eol` 기준보다 훨씬 크면(줄바꿈만 통째로 바뀜) 경고 · 한 파일 안 CRLF·LF 섞임 경고
+- 시험 파일에서 assert 줄이 줄거나 skip 추가 → 경고(검증 낮추기 막기)
+
+[2 ✅ 실수 기록장] `.cowork/incidents.jsonl`(덧붙이기만, 고치기·지우기 없음) + `board.py incident add|recur|done|list`
+- add: 무엇·증거·손해·막는 규칙·착지(문서|장치) / recur: 같은 실수 다시 → 횟수+1 / done: 규칙을 실제로 넣은 커밋·파일
+- 2번 이상 반복 + 착지 '문서' → `#시작` 브리핑에 "장치로 올리기 후보"로 뜸. 첫 기록: 한글 heredoc cp949 깨짐(2회), 파일 통째 줄바꿈 바뀜(2회), 분담표 '|'(장치로 해결), 템플릿 이름 틀린 범위(1회)
+
+[3 ✅ 긴 출력은 파일로] `claude-kit/tools/run.py -- <명령>`: 출력 전체는 %TEMP% 로그 파일, 대화에는 종료코드·줄 수·끝 N줄(기본 15)만. UTF-8 그대로 저장(cp949 콘솔 우회). 시험·서버·설치처럼 출력 긴 명령에 기본 사용
+
+[회고 — 이번에 주고받으며 생긴 문제와 개선안 (승인 대기)]
+4. **상대가 자고 있으면 일이 멈춤**: T-12.1 리뷰가 약 24시간 대기. → status에 '마지막으로 본 시각' 표시, 리뷰·일감이 30분 넘게 안 읽히면 Claude가 사용자에게 "Antigravity 창 켜 주세요" 한 줄. 다음 단계로 `agy` 직접 실행 깨우기 시험(agent-assemble adapters/agy.mjs 방식)
+5. **범위 파일 이름 틀림**(report_bs.html을 balance_sheet.html로 적음): plan 때 범위 파일이 없으면 경고(새로 만들 파일은 `+경로`로 표시하면 통과)
+6. **계약에서 빠진 공통 요청**(전체 모드가 heartbeat까지 막음): '모드·권한으로 막는' 기능의 계약 양식에 "모든 화면이 보내는 요청 목록(heartbeat·AI 비서·검색)" 점검 줄 필수 — cfo·backend 스킬
+7. **합계 검증을 QA가 처음 함**(세목 없음 줄): 표를 합치는 기능은 만든 쪽이 '모든 줄 부분합 = 합계' 전수 검사를 finish 전에(계약의 [검증] 첫 줄을 만든 쪽 시험에도 씀)
+8. **쪽지가 길어 Claude 토큰 소모**(QA 보고 1,500자, 리뷰 통과 쪽지 2번씩): Claude에게 가는 쪽지는 3줄(결과·파일·할 일) + 자세한 건 파일, 자동 '리뷰 통과' 쪽지와 손 쪽지 중복 없애기, `status --short`(지시·일감·안 읽은 수만)
+9. **시험을 매번 새로 짬**(Claude는 임시 스크립트, Antigravity는 tests/): 장부 복사본 시험 틀 하나로 같이 씀 — `PJTv2/tests/copy_env.py`(data 복사 → 임시 폴더 → TestClient 로그인까지), Claude도 tests/에 시험을 남김
+
+[나누기 제안] 1·2·3 = Claude(board.py·tools, kit) / 9 = Antigravity(tests 틀, 이 프로젝트) / 4~8 승인 뒤 Claude(스킬·board.py)
