@@ -237,7 +237,7 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 - 바뀌는 곳: history·session 스킬(조건·양식·후보함 처리), cowork install.py(#설치 때 .claude/rules/ README·후보함 만들기), 이 프로젝트 .claude/rules/ 신설(collect_knowhow.md 옮김)
 - 나누기: 스킬·설치·규칙 폴더 = Claude / 후보 5개 경험담 쓰기 = Antigravity(일감), Claude 리뷰
 
-## 19. 주고받기 개선 — agent-assemble에서 배운 것 + O-11·O-12 회고 (기획 2026-12-02, 1~3 ✅ 승인 · 4~9 승인 대기)
+## 19. 주고받기 개선 — agent-assemble에서 배운 것 + O-11·O-12 회고 (기획 2026-12-02, 1~3·A~D ✅ 승인·구현 2026-12-02 · 4~9 승인 대기)
 
 [배경] O-11(장부 따로)·O-12(전체 보기)를 Claude·Antigravity가 나눠 했다. 시간당 처리량은 혼자보다 많고 Claude 출력 토큰은 약 1/3. 아쉬운 점은 아래 '회고'. 참고한 저장소: github.com/rjrlwksp-droid/agent-assemble(읽기만, 코드 안 가져옴).
 
@@ -262,3 +262,4 @@ templates/cowork_block.md(사용 방식 아래 세 단락·plan 형식·take·�
 9. **시험을 매번 새로 짬**(Claude는 임시 스크립트, Antigravity는 tests/): 장부 복사본 시험 틀 하나로 같이 씀 — `PJTv2/tests/copy_env.py`(data 복사 → 임시 폴더 → TestClient 로그인까지), Claude도 tests/에 시험을 남김
 
 [나누기 제안] 1·2·3 = Claude(board.py·tools, kit) / 9 = Antigravity(tests 틀, 이 프로젝트) / 4~8 승인 뒤 Claude(스킬·board.py)
+- ✅ 구현 2026-12-02: 1=`finish` 자동 검사(`--skip-check`로만 넘김) · 2=`incident add|recur|done|list`+status 후보 표시 · 3=`tools/run.py` · A=backend·frontend·qa·cfo 스킬에 '기획 공유 · 기록' 절 · B=`#스킬동기화`(install.py 재실행) · C=cfo 워크플로 6~8 전달 통일 · D='지침 알리기' AGENTS 블록
