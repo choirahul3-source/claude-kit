@@ -190,12 +190,86 @@ def render(b: dict) -> str:
 
 
 # ---------- 명령 ----------
+
+INC = ROOT / ".cowork" / "incidents.jsonl"
+
+
+def _inc_events():
+    out = []
+    if INC.exists():
+        for line in INC.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    out.append(json.loads(line))
+                except ValueError:
+                    pass
+    return out
+
+
+def _inc_fold():
+    """덧붙이기만 한 기록을 처음부터 재생 → 실수별 현재 상태 (중간에 죽어도 안전)"""
+    st = {}
+    for e in _inc_events():
+        i = e.get("id")
+        if e["ev"] == "add":
+            st[i] = dict(e, count=1, status="열림", recur_at=[])
+        elif i in st:
+            if e["ev"] == "recur":
+                st[i]["count"] += 1
+                st[i]["recur_at"].append(e["at"])
+            elif e["ev"] == "done":
+                st[i].update(status="규칙화", rule=e.get("rule", st[i].get("rule")), landing=e.get("landing", st[i].get("landing")), ref=e.get("ref"))
+    return st
+
+
+def _inc_append(ev):
+    INC.parent.mkdir(parents=True, exist_ok=True)
+    with INC.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(dict(ev, at=now()), ensure_ascii=False) + "\n")
+
+
+def inc_candidates():
+    """장치로 올릴 후보: 문서에만 적었는데 2번 이상 반복, 또는 아직 규칙 없음"""
+    return [v for v in _inc_fold().values()
+            if v["status"] == "열림" or (v.get("landing") == "문서" and v["count"] >= 2)]
+
+
+def cmd_incident(a):
+    """실수 기록장: add(새 실수) · recur(또 났다) · done(규칙·장치로 넣음) · list"""
+    st = _inc_fold()
+    if a.act == "add":
+        if not a.id or not a.what:
+            sys.exit("incident add <id> --what \"무슨 실수\" [--damage \"손해\"] [--rule \"막는 규칙\"] [--landing 문서|장치]")
+        if a.id in st:
+            sys.exit(f"{a.id} 이미 있어요 — 또 났으면 `incident recur {a.id}`")
+        _inc_append({"ev": "add", "id": a.id, "what": a.what, "damage": a.damage, "rule": a.rule, "landing": a.landing, "by": a.by})
+        print(f"✔ 실수 기록: {a.id}")
+    elif a.act in ("recur", "done"):
+        if a.id not in st:
+            sys.exit(f"{a.id} 없음 (`incident list`)")
+        ev = {"ev": a.act, "id": a.id, "by": a.by}
+        if a.act == "done":
+            ev.update(rule=a.rule, landing=a.landing, ref=a.ref)
+        _inc_append(ev)
+        print(f"✔ {a.id}: {'또 났음 ' + str(st[a.id]['count'] + 1) + '번째' if a.act == 'recur' else '규칙·장치로 넣음'}")
+    else:
+        rows = list(st.values())
+        if not rows:
+            print("(실수 기록 없음)")
+        for v in rows:
+            mark = "⚠ 장치 후보" if v in inc_candidates() else v["status"]
+            print(f"- {v['id']} [{mark}] {v['count']}번 · {v['what']} → {v.get('rule') or '(규칙 아직 없음)'} ({v.get('landing') or '-'})")
+
+
 def cmd_status(a):
     b = load()
     if not DATA.exists() or not VIEW.exists():
         with FileLock():
             save(b)
     print(render(b))
+    cand = inc_candidates()
+    if cand:
+        print("\n⚠ 실수 기록장 — 규칙·장치로 올릴 후보: " + ", ".join(f"{v['id']}({v['count']}번)" for v in cand) + "  → `incident list`")
 
 
 def cmd_check(a):
@@ -441,8 +515,70 @@ def _order_check_done(b: dict, oid: str, by: str) -> None:
         _note(b, "cowork", o["lead"], f"[{oid}] 모든 일감 완료 → 조율자는 기록·사용자 보고(`report`) 후 `close {oid}`", kind="지시", ref=oid)
 
 
+def _precheck_files(files):
+    """토큰 0 자동 검사 — (거절 목록, 경고 목록). 문법·JSON·충돌 표시·인코딩·.bat ASCII·줄바꿈 통째 바뀜"""
+    import shutil
+    bad, warn = [], []
+    for f in files or []:
+        p = (ROOT / f)
+        if not p.is_file():
+            continue
+        ext = p.suffix.lower()
+        raw = p.read_bytes()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            bad.append(f"{f}: UTF-8로 안 읽혀요(한글 깨짐·cp949 저장 의심)")
+            continue
+        if "�" in text:
+            bad.append(f"{f}: 깨진 글자(�)가 들어 있어요 — 한글이 cp949로 읽혔을 수 있어요")
+        if re.search(r"^(<{7}( |$)|>{7}( |$)|={7}$)", text, re.M):
+            bad.append(f"{f}: 충돌 표시(<<<<<<<·=======·>>>>>>>)가 남아 있어요")
+        if ext == ".bat" and any(c > "\x7f" for c in text):
+            bad.append(f"{f}: .bat에는 영문(ASCII)만 쓸 수 있어요")
+        if ext == ".json":
+            try:
+                json.loads(text)
+            except ValueError as e:
+                bad.append(f"{f}: JSON 문법 오류 — {e}")
+        elif ext == ".py":
+            try:
+                compile(text, f, "exec")
+            except SyntaxError as e:
+                bad.append(f"{f}: 파이썬 문법 오류 — {e.lineno}번째 줄 {e.msg}")
+        elif ext in (".js", ".mjs", ".cjs") and shutil.which("node"):
+            r = subprocess.run(["node", "--check", str(p)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode:
+                bad.append(f"{f}: 자바스크립트 문법 오류 — {(r.stderr or '').strip().splitlines()[-1:] or ''}")
+        crlf, lf = raw.count(b"\r\n"), raw.count(b"\n") - raw.count(b"\r\n")
+        if crlf and lf:
+            warn.append(f"{f}: 줄바꿈이 섞여 있어요(CRLF {crlf} · LF {lf})")
+        g = subprocess.run(["git", "-C", str(ROOT), "diff", "--numstat", "HEAD", "--", f], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        g2 = subprocess.run(["git", "-C", str(ROOT), "diff", "--numstat", "--ignore-cr-at-eol", "HEAD", "--", f], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        try:
+            n1 = sum(int(x.split()[0]) for x in g.stdout.splitlines() if x.split()[0].isdigit())
+            n2 = sum(int(x.split()[0]) for x in g2.stdout.splitlines() if x.split()[0].isdigit())
+            if n1 >= 20 and n1 > 4 * max(n2, 1):
+                warn.append(f"{f}: 바뀐 줄 {n1}개 중 줄바꿈만 바뀐 것이 많아요(실제 {n2}개) — CRLF/LF가 통째로 바뀐 듯해요")
+        except (ValueError, IndexError):
+            pass
+        if ROOT.joinpath(".git").exists() and re.search(r"(^|/)(tests?|qa)/|\.(test|spec)\.", f.replace("\\", "/")):
+            d = subprocess.run(["git", "-C", str(ROOT), "diff", "HEAD", "--", f], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+            lost = len(re.findall(r"^-\s*(assert|expect\(|it\(|test\()", d, re.M))
+            skip = len(re.findall(r"^\+.*\b(it|test|describe)\.(skip|only)\(", d, re.M))
+            if lost > 3 or skip:
+                warn.append(f"{f}: 시험 줄이 {lost}개 줄었거나 skip/only가 {skip}개 추가됐어요 — 검증을 낮춘 건 아닌지 확인")
+    return bad, warn
+
+
 def cmd_finish(a):
     """일감 끝: 커밋한 파일 목록과 함께. 큰 일감(파일 3개+ 또는 --new)은 상대에게 리뷰 요청"""
+    bad, warn = _precheck_files(a.files)
+    for w in warn:
+        print(f"⚠ {w}")
+    if bad and not getattr(a, "skip_check", False):
+        sys.exit("✘ 끝내기 전 자동 검사에 걸렸어요(일감 상태는 그대로):\n" + "\n".join(f"  - {x}" for x in bad)
+                 + "\n고친 뒤 다시 `finish` — 정말 괜찮으면 `--skip-check`")
     cfg = config()
     with FileLock():
         b = load()
@@ -598,9 +734,11 @@ def main():
     p = sp.add_parser("order"); p.add_argument("text"); by(p, False); p.add_argument("--lead", default=""); p.set_defaults(f=cmd_order)
     p = sp.add_parser("plan"); p.add_argument("order"); by(p); p.add_argument("--task", action="append", required=True); p.set_defaults(f=cmd_plan)
     p = sp.add_parser("take"); p.add_argument("task"); by(p); p.add_argument("--force", action="store_true"); p.set_defaults(f=cmd_take)
-    p = sp.add_parser("finish"); p.add_argument("task"); by(p); p.add_argument("--files", nargs="*"); p.add_argument("--summary", default="")
+    p = sp.add_parser("finish"); p.add_argument("task"); by(p); p.add_argument("--files", nargs="*"); p.add_argument("--summary", default=""); p.add_argument("--skip-check", action="store_true", dest="skip_check")
     p.add_argument("--new", action="store_true", help="새 파일을 만든 일감(리뷰 대상)"); p.set_defaults(f=cmd_finish)
     p = sp.add_parser("review"); p.add_argument("task"); by(p); p.add_argument("--ok", action="store_true"); p.add_argument("--fix", default=""); p.set_defaults(f=cmd_review)
+    p = sp.add_parser("incident"); p.add_argument("act", choices=["add", "recur", "done", "list"]); p.add_argument("id", nargs="?", default=""); by(p)
+    p.add_argument("--what", default=""); p.add_argument("--damage", default=""); p.add_argument("--rule", default=""); p.add_argument("--landing", choices=["문서", "장치"], default="문서"); p.add_argument("--ref", default=""); p.set_defaults(f=cmd_incident)
     p = sp.add_parser("close"); p.add_argument("order"); by(p); p.add_argument("--cancel", action="store_true"); p.set_defaults(f=cmd_close)
     p = sp.add_parser("ask"); p.add_argument("text"); by(p); p.add_argument("--kind", default="질문", choices=["질문", "보고"]); p.set_defaults(f=cmd_ask)
     p = sp.add_parser("report"); p.add_argument("text"); by(p); p.set_defaults(f=cmd_ask, kind="보고")

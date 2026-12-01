@@ -54,6 +54,9 @@ antigravity_model: inherit
 - **Antigravity**: 정확히 `py .cowork/board.py wait --by Antigravity --max 600` (글자 그대로). 종료코드 2면 다시.
 - 사용자가 "그만", "대기 끝"이라 하면 대기를 켜지 않는다.
 
+## `#스킬동기화` — 이 프로젝트 사본을 kit 원본과 같게
+`py %USERPROFILE%\claude-kit\skills\cowork\scripts\install.py <프로젝트 폴더>` 를 다시 실행(여러 번 해도 안전: board.py·규약·스킬·`.agents/` 껍데기를 최신으로). 끝나면 `git status`로 바뀐 도구 파일만 `commit`. `#시작` 때 `diff -rq %USERPROFILE%\claude-kit\skills .claude\skills`가 다르면 이 명령을 제안한다.
+
 ## `#상태`
 `status` 요약(도구 상태·진행 중 지시와 일감·찜·사용자에게 온 질문/보고·사용자 할 일). 사람에게는 지휘 창을 권한다: `py .cowork/watch.py` (또는 `.cowork\start.bat`).
 
