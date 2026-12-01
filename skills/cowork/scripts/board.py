@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -360,8 +361,27 @@ def cmd_order(a):
     print(f"✔ 지시 {oid} 접수 → 조율자 {lead}")
 
 
+def _check_task_spec(spec, agents):
+    """분담표 한 줄 검사 — 틀리면 이유(글), 맞으면 None. '|'는 칸 나누기 전용이라 제목·범위에 못 씀"""
+    parts = [p.strip() for p in spec.split("|")]
+    if len(parts) > 4:
+        return f"'|'가 {len(parts) - 1}개예요(최대 3개: 담당|제목|범위|의존). 제목·범위 안의 '|'는 '/'로 바꿔 주세요"
+    if len(parts) < 2 or not parts[1]:
+        return "제목이 비었어요 (담당|제목|범위|의존)"
+    if parts[0].lower() not in {x.lower() for x in agents}:
+        return f"담당 '{parts[0]}'을(를) 몰라요 (가능: {', '.join(agents)})"
+    if len(parts) == 4:
+        bad = [d.strip() for d in parts[3].split(",") if d.strip() and not re.fullmatch(r"T-\d+\.\d+", d.strip(), re.I)]
+        if bad:
+            return f"의존 칸에는 일감 번호(T-1.1)만 써요: {', '.join(bad)[:80]}"
+    return None
+
+
 def cmd_plan(a):
     """조율자가 일감 등록: --task "담당|제목|범위1,범위2|의존(T-1.1,…)" 여러 번"""
+    errs = [f"  {n}번째 --task: {e}" for n, sp in enumerate(a.task, 1) if (e := _check_task_spec(sp, config()["agents"]))]
+    if errs:
+        sys.exit("✘ 분담표를 받지 않았어요(아무것도 안 바뀜)\n" + "\n".join(errs))
     with FileLock():
         b = load()
         o = _find(b.get("orders", []), a.order)
